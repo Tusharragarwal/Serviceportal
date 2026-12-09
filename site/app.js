@@ -1,7 +1,7 @@
-const RELEASE = 'Release v1';
+const RELEASE = 'Release v2';
 const services = [
   {name:'Employee Portal', status:'Operational', update:'Sign-in and navigation are working normally.'},
-  {name:'Payments API', status:'Degraded', update:'Payment confirmations may take longer than usual.'},
+  {name:'Payments API', status:'Operational', update:'Payment confirmations are back to normal.'},
   {name:'Notification Service', status:'Outage', update:'Email notifications are temporarily unavailable.'}
 ];
 const $ = id => document.getElementById(id);
