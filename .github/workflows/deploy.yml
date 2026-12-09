@@ -1,29 +1,46 @@
 name: Validate and Deploy
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+env:
+  SITE_DIR: site
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout file
-        uses: actions/checkout@v4
-      - name: Check required files
+      - uses: actions/checkout@v4
+      - name: Check files
         run: |
-          for f in index.html style.css script.js; do
-            if [ ! -s "$f" ]; then
-              echo "$f is empty or missing"
-              exit 1
-            fi
+          for f in index.html styles.css app.js; do
+            [ -s "$SITE_DIR/$f" ] || { echo "::error::$SITE_DIR/$f is missing or empty"; exit 1; }
           done
       - name: Check heading and form
         run: |
-          if ! grep -q '<h1>My Website</h1>' index.html; then
-            echo "Heading is missing"
-            exit 1
-          fi
-          if ! grep -q '<form' index.html; then
-            echo "Form is missing"
-            exit 1
-          fi
+          grep -q "Service Status Dashboard" "$SITE_DIR/index.html" || { echo "::error::Heading 'Service Status Dashboard' missing"; exit 1; }
+          grep -q 'id="incident-form"' "$SITE_DIR/index.html" || { echo "::error::Form with id incident-form missing in index.html"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: JS syntax check
+        run: node --check "$SITE_DIR/app.js" || { echo "::error::Syntax error in app.js"; exit 1; }
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+  deploy:
+    needs: [validate, package]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
