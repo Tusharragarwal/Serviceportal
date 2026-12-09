@@ -1,0 +1,29 @@
+name: Validate and Deploy
+on:
+  push:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout file
+        uses: actions/checkout@v4
+      - name: Check required files
+        run: |
+          for f in index.html style.css script.js; do
+            if [ ! -s "$f" ]; then
+              echo "$f is empty or missing"
+              exit 1
+            fi
+          done
+      - name: Check heading and form
+        run: |
+          if ! grep -q '<h1>My Website</h1>' index.html; then
+            echo "Heading is missing"
+            exit 1
+          fi
+          if ! grep -q '<form' index.html; then
+            echo "Form is missing"
+            exit 1
+          fi
