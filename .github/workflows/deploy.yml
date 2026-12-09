@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check files
         run: |
-          for f in index.html styles.css app.js; do
+          for in index.html styles.css app.js; do
             [ -s "$SITE_DIR/$f" ] || { echo "::error::$SITE_DIR/$f is missing or empty"; exit 1; }
           done
       - name: Check heading and form
